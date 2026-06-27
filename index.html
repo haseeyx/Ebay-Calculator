@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eBay Dropshipping · Tax & Ad Calculator</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #f2f8fe 0%, #e3eefa 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1.2rem;
+    }
+
+    .calculator-card {
+      max-width: 1280px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 56px;
+      padding: 2.8rem 3rem;
+      box-shadow: 0 30px 60px -12px rgba(0, 25, 45, 0.25),
+                  inset 0 1px 2px rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,0.6);
+      animation: fadeSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.2s;
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(28px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #0b2b3f, #1f5779);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header h1 i {
+      color: #1b4a6b;
+      background: rgba(27, 74, 107, 0.08);
+      padding: 12px;
+      border-radius: 20px;
+      font-size: 1.8rem;
+    }
+
+    .country-badge {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .country-badge span {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(2px);
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #1a3a4e;
+      border: 1px solid rgba(255,255,255,0.6);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      transition: 0.15s;
+      cursor: default;
+    }
+
+    .country-badge span i { margin-right: 6px; color: #2b6b8f; }
+    .country-badge span:hover { background: #e5f0fa; transform: scale(1.02); }
+
+    /* grid */
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 2.8rem;
+    }
+
+    @media (max-width: 820px) {
+      .calculator-card { padding: 2rem 1.5rem; }
+      .calculator-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .header h1 { font-size: 1.8rem; }
+    }
+
+    /* left panel */
+    .input-panel {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      border-radius: 36px;
+      padding: 2rem 2rem 2.2rem;
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.8), 0 10px 20px -8px rgba(0,20,30,0.06);
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #1e3f57;
+      letter-spacing: 0.2px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-group label i {
+      color: #2f6f94;
+      width: 22px;
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1px solid rgba(0,0,0,0.04);
+      border-radius: 28px;
+      background: white;
+      font-size: 1rem;
+      font-weight: 450;
+      color: #0b2a3b;
+      transition: all 0.2s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.01);
+      outline: none;
+    }
+
+    .input-group input:focus, .input-group select:focus {
+      border-color: #2f7ca0;
+      box-shadow: 0 0 0 4px rgba(47, 124, 160, 0.12);
+      background: #ffffff;
+    }
+
+    .input-group select {
+      appearance: none;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%232f6f94" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>');
+      background-repeat: no-repeat;
+      background-position: right 18px center;
+      background-size: 18px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn-calculate {
+      background: #1b4a6b;
+      border: none;
+      padding: 16px 24px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin-top: 0.6rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 18px -6px rgba(27, 74, 107, 0.3);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn-calculate:hover {
+      background: #0f3a55;
+      transform: scale(0.98);
+      box-shadow: 0 6px 14px -4px rgba(27, 74, 107, 0.4);
+    }
+
+    .btn-calculate i { font-size: 1.2rem; }
+
+    /* right panel results */
+    .result-panel {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      border-radius: 36px;
+      padding: 2rem 2rem 2.2rem;
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.8), 0 10px 20px -8px rgba(0,20,30,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.6rem;
+      border-bottom: 1px solid rgba(0,0,0,0.03);
+      padding-bottom: 0.8rem;
+    }
+
+    .result-header h3 {
+      font-weight: 500;
+      color: #1f4059;
+      letter-spacing: -0.2px;
+    }
+
+    .result-header i { color: #2b6b8f; font-size: 1.2rem; }
+
+    .result-item {
+      background: white;
+      padding: 0.9rem 1.5rem;
+      border-radius: 28px;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.15s;
+      border: 1px solid rgba(0,0,0,0.02);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.01);
+    }
+
+    .result-item:hover {
+      background: #f6faff;
+      border-color: rgba(47, 124, 160, 0.08);
+    }
+
+    .result-item .label {
+      font-weight: 450;
+      color: #1f4059;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-item .label i {
+      color: #2f7ca0;
+      width: 22px;
+      font-size: 1rem;
+    }
+
+    .result-item .value {
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: #0b2a3b;
+      background: rgba(47, 124, 160, 0.04);
+      padding: 4px 14px;
+      border-radius: 40px;
+      letter-spacing: -0.2px;
+    }
+
+    .value.green { color: #1e7e4a; background: rgba(30, 126, 74, 0.07); }
+    .value.blue { color: #1b5a7a; background: rgba(27, 90, 122, 0.07); }
+    .value.gold { color: #b17c2a; background: rgba(177, 124, 42, 0.07); }
+    .value.rose { color: #b13e5a; background: rgba(177, 62, 90, 0.07); }
+    .value.purple { color: #6d4b8a; background: rgba(109, 75, 138, 0.07); }
+
+    .result-footer {
+      margin-top: auto;
+      padding-top: 0.8rem;
+      font-size: 0.8rem;
+      color: #5d7d95;
+      display: flex;
+      justify-content: flex-end;
+      gap: 14px;
+      border-top: 1px solid rgba(0,0,0,0.02);
+    }
+
+    .result-footer i { opacity: 0.6; }
+
+    .add-country-tag {
+      margin-top: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.3);
+      padding: 8px 18px 8px 22px;
+      border-radius: 60px;
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .add-country-tag span { font-size: 0.9rem; color: #1d4057; }
+    .add-country-tag i { color: #2b6b8f; margin-right: 6px; }
+
+    .pill {
+      background: white;
+      padding: 5px 16px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #0c3349;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+    }
+
+    .pill i { margin-right: 5px; color: #2f7ca0; }
+
+    .animation-pulse {
+      animation: pulseGlow 0.7s ease;
+    }
+
+    @keyframes pulseGlow {
+      0% { opacity: 0.7; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .tax-note {
+      font-size: 0.75rem;
+      color: #3b6c89;
+      background: rgba(47, 124, 160, 0.06);
+      padding: 4px 14px;
+      border-radius: 40px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 500px) {
+      .input-row { grid-template-columns: 1fr; }
+      .header h1 { font-size: 1.5rem; }
+      .result-item .value { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculator-card">
+  <!-- header -->
+  <div class="header">
+    <h1>
+      <i class="fas fa-calculator"></i> 
+      Drop<span style="font-weight:300;">·</span>Profit
+    </h1>
+    <div class="country-badge">
+      <span><i class="fas fa-flag"></i> UK</span>
+      <span><i class="fas fa-flag"></i> US</span>
+      <span><i class="fas fa-flag"></i> Spain</span>
+      <span><i class="fas fa-plus-circle" style="color: #2f7ca0;"></i> more</span>
+    </div>
+  </div>
+
+  <!-- main grid -->
+  <div class="calculator-grid">
+    <!-- LEFT panel -->
+    <div class="input-panel">
+      <div class="input-group">
+        <label><i class="fas fa-store-alt"></i> eBay selling price (local currency)</label>
+        <input type="number" id="sellingPrice" placeholder="e.g. 49.99" value="49.99" step="0.01">
+      </div>
+
+      <div class="input-group">
+        <label><i class="fas fa-tag"></i> Product cost (supplier)</label>
+        <input type="number" id="productCost" placeholder="e.g. 24.50" value="24.50" step="0.01">
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label><i class="fas fa-shipping-fast"></i> Shipping cost</label>
+          <input type="number" id="shippingCost" placeholder="e.g. 5.99" value="5.99" step="0.01">
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-percent"></i> eBay fee (%)</label>
+          <input type="number" id="ebayFee" placeholder="e.g. 10.5" value="10.5" step="0.1">
+        </div>
+      </div>
+
+      <!-- country + tax (auto) -->
+      <div class="input-group">
+        <label><i class="fas fa-globe-europe"></i> Country (tax/VAT auto-applied)</label>
+        <select id="countrySelect">
+          <option value="UK">🇬🇧 United Kingdom (VAT 20%)</option>
+          <option value="US" selected>🇺🇸 United States (sales tax 0% – estimated)</option>
+          <option value="Spain">🇪🇸 Spain (VAT 21%)</option>
+          <option value="Germany">🇩🇪 Germany (VAT 19%)</option>
+          <option value="France">🇫🇷 France (VAT 20%)</option>
+          <option value="Italy">🇮🇹 Italy (VAT 22%)</option>
+          <option value="Australia">🇦🇺 Australia (GST 10%)</option>
+        </select>
+        <div class="tax-note" id="taxNote"><i class="fas fa-info-circle"></i> Tax rate: 0% (US estimate)</div>
+      </div>
+
+      <!-- Advertise (new) -->
+      <div class="input-group">
+        <label><i class="fas fa-bullhorn"></i> Advertising cost (% of revenue)</label>
+        <input type="number" id="adCost" placeholder="e.g. 5 (for 5%)" value="3.0" step="0.1" min="0">
+        <div style="font-size:0.75rem; margin-top: 4px; color: #3b6c89; opacity:0.8;">
+          <i class="fas fa-bolt"></i> eBay promoted / quick orders
+        </div>
+      </div>
+
+      <button class="btn-calculate" id="calculateBtn"><i class="fas fa-chart-line"></i> Calculate profit</button>
+
+      <div class="add-country-tag">
+        <i class="fas fa-map-pin"></i>
+        <span><i class="fas fa-plus-circle" style="color:#1b6b8f;"></i> Add more: </span>
+        <span class="pill"><i class="fas fa-flag"></i> FR</span>
+        <span class="pill"><i class="fas fa-flag"></i> DE</span>
+        <span class="pill"><i class="fas fa-flag"></i> IT</span>
+        <span class="pill"><i class="fas fa-flag"></i> AU</span>
+      </div>
+    </div>
+
+    <!-- RIGHT panel: results -->
+    <div class="result-panel" id="resultPanel">
+      <div class="result-header">
+        <h3><i class="fas fa-coins" style="margin-right: 8px;"></i> Profit & sales</h3>
+        <i class="fas fa-arrow-right" style="opacity:0.3;"></i>
+      </div>
+
+      <div class="result-item">
+        <span class="label"><i class="fas fa-euro-sign"></i> Revenue (inc. tax)</span>
+        <span class="value blue" id="revenueValue">€49.99</span>
+      </div>
+      <div class="result-item">
+        <span class="label"><i class="fas fa-box"></i> Cost of goods + shipping</span>
+        <span class="value" id="costValue">€30.49</span>
+      </div>
+      <div class="result-item">
+        <span class="label"><i class="fas fa-landmark"></i> Tax / VAT</span>
+        <span class="value rose" id="taxValue">€0.00</span>
+      </div>
+      <div class="result-item">
+        <span class="label"><i class="fas fa-hand-holding-usd"></i> Gross profit (pre‑tax)</span>
+        <span class="value green" id="grossProfit">€19.50</span>
+      </div>
+      <div class="result-item">
+        <span class="label"><i class="fas fa-receipt"></i> eBay fee</span>
+        <span class="value rose" id="feeValue">€5.25</span>
+      </div>
+      <div class="result-item">
+        <span class="label"><i class="fas fa-ad"></i> Advertising cost</span>
+        <span class="value purple" id="adCostDisplay">€1.50</span>
+      </div>
+      <div class="result-item" style="background: #e6f2fa; border: 1px solid rgba(47,124,160,0.1);">
+        <span class="label"><i class="fas fa-circle-dollar" style="color: #0f3a55;"></i> Net profit</span>
+        <span class="value gold" id="netProfit">€12.75</span>
+      </div>
+      <div class="result-item" style="margin-bottom:0;">
+        <span class="label"><i class="fas fa-chart-pie"></i> Net margin</span>
+        <span class="value" id="profitMargin" style="background: rgba(47,124,160,0.05);">25.5%</span>
+      </div>
+
+      <div class="result-footer">
+        <span><i class="fas fa-sync-alt fa-fw"></i> real‑time · </span>
+        <span id="countryDisplay"><i class="fas fa-flag"></i> US market</span>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: 2rem; text-align: right; font-size: 0.75rem; color: #7097b0; opacity:0.7; letter-spacing: 0.3px;">
+    <i class="fas fa-arrow-trend-up"></i> Tax & ad‑aware · eBay UK, US, Spain +
+  </div>
+</div>
+
+<script>
+  (function() {
+    // DOM refs
+    const sellingInput = document.getElementById('sellingPrice');
+    const costInput = document.getElementById('productCost');
+    const shippingInput = document.getElementById('shippingCost');
+    const feeInput = document.getElementById('ebayFee');
+    const countrySelect = document.getElementById('countrySelect');
+    const adInput = document.getElementById('adCost');
+    const taxNote = document.getElementById('taxNote');
+
+    const revenueEl = document.getElementById('revenueValue');
+    const costEl = document.getElementById('costValue');
+    const taxEl = document.getElementById('taxValue');
+    const grossProfitEl = document.getElementById('grossProfit');
+    const feeEl = document.getElementById('feeValue');
+    const adCostDisplay = document.getElementById('adCostDisplay');
+    const netProfitEl = document.getElementById('netProfit');
+    const marginEl = document.getElementById('profitMargin');
+    const countryDisplay = document.getElementById('countryDisplay');
+
+    // Country tax/VAT mapping
+    const taxRates = {
+      'UK': 0.20,
+      'US': 0.00,      // sales tax varies by state; we use 0 as default (estimate)
+      'Spain': 0.21,
+      'Germany': 0.19,
+      'France': 0.20,
+      'Italy': 0.22,
+      'Australia': 0.10
+    };
+
+    const currencySymbols = {
+      'UK': '£',
+      'US': '$',
+      'Spain': '€',
+      'Germany': '€',
+      'France': '€',
+      'Italy': '€',
+      'Australia': 'A$'
+    };
+
+    const countryNames = {
+      'UK': 'UK',
+      'US': 'US',
+      'Spain': 'Spain',
+      'Germany': 'Germany',
+      'France': 'France',
+      'Italy': 'Italy',
+      'Australia': 'Australia'
+    };
+
+    function getCurrency(country) { return currencySymbols[country] || '€'; }
+
+    function formatCurrency(value, country) {
+      const symbol = getCurrency(country);
+      return symbol + value.toFixed(2);
+    }
+
+    function calculate() {
+      // read inputs
+      let selling = parseFloat(sellingInput.value) || 0;
+      let cost = parseFloat(costInput.value) || 0;
+      let shipping = parseFloat(shippingInput.value) || 0;
+      let feePercent = parseFloat(feeInput.value) || 0;
+      let adPercent = parseFloat(adInput.value) || 0;
+      const country = countrySelect.value;
+
+      // tax rate
+      const taxRate = taxRates[country] || 0;
+      const taxAmount = selling * taxRate;   // VAT on selling price (simplified)
+
+      // revenue including tax (we consider selling price is tax-inclusive for buyer)
+      const revenue = selling;  // we display revenue as selling price
+
+      // total direct cost
+      const directCost = cost + shipping;
+
+      // gross profit before tax
+      const grossProfit = revenue - directCost;
+
+      // eBay fee (on revenue)
+      const feeAmount = (feePercent / 100) * revenue;
+
+      // advertising cost
+      const adCost = (adPercent / 100) * revenue;
+
+      // net profit = gross profit - tax - fee - adCost
+      const netProfit = grossProfit - taxAmount - feeAmount - adCost;
+
+      // net margin
+      let marginPercent = 0;
+      if (revenue > 0) {
+        marginPercent = (netProfit / revenue) * 100;
+      }
+
+      // update DOM
+      const cur = getCurrency(country);
+      revenueEl.textContent = cur + revenue.toFixed(2);
+      costEl.textContent = cur + directCost.toFixed(2);
+      taxEl.textContent = cur + taxAmount.toFixed(2);
+      grossProfitEl.textContent = cur + grossProfit.toFixed(2);
+      feeEl.textContent = cur + feeAmount.toFixed(2);
+      adCostDisplay.textContent = cur + adCost.toFixed(2);
+      netProfitEl.textContent = cur + netProfit.toFixed(2);
+      marginEl.textContent = marginPercent.toFixed(1) + '%';
+
+      // country display
+      countryDisplay.innerHTML = `<i class="fas fa-flag"></i> ${countryNames[country] || country} market`;
+
+      // tax note
+      const taxPercent = (taxRate * 100).toFixed(0);
+      taxNote.innerHTML = `<i class="fas fa-info-circle"></i> Tax / VAT rate: ${taxPercent}% (${country})`;
+
+      // pulse animation on net profit
+      netProfitEl.parentElement.classList.add('animation-pulse');
+      setTimeout(() => netProfitEl.parentElement.classList.remove('animation-pulse'), 700);
+    }
+
+    // attach events
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+
+    const inputs = [sellingInput, costInput, shippingInput, feeInput, countrySelect, adInput];
+    inputs.forEach(inp => {
+      inp.addEventListener('keypress', (e) => { if (e.key === 'Enter') calculate(); });
+      inp.addEventListener('change', calculate);
+    });
+
+    // initial calculation
+    calculate();
+
+    // extra: update tax note on country change
+    countrySelect.addEventListener('change', function() {
+      const country = this.value;
+      const taxRate = taxRates[country] || 0;
+      const taxPercent = (taxRate * 100).toFixed(0);
+      taxNote.innerHTML = `<i class="fas fa-info-circle"></i> Tax / VAT rate: ${taxPercent}% (${country})`;
+      calculate();
+    });
+
+  })();
+</script>
+</body>
+</html>
